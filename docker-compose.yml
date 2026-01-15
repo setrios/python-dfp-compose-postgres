@@ -1,0 +1,38 @@
+# version: "3.9"  
+# Docker Compose file version (now optional in newer Docker versions)
+
+services:  
+  # all services (containers) that will run together
+  web:
+    build: .    
+
+    ports:   
+      - "8000:8000"
+
+    command: python manage.py runserver 0.0.0.0:8000 
+
+    volumes: 
+      - .:/code
+
+    depends_on:  # ensure the database container starts before the web container
+      - db
+     
+
+  db:
+    image: postgres:18
+
+    # persist database data using a named volume
+    # docker stores named volumes in a Docker-managed location:
+    # /var/lib/docker/volumes/postgres_data/_data
+    volumes:
+      - postgres_data:/var/lib/postgresql  # changed from /var/lib/postgresql/data | for psql 18+
+      # Prevents data loss when the container stops or restarts
+
+    # allow connections without a password | suitable for local development with a single developer
+    environment:
+      - "POSTGRES_HOST_AUTH_METHOD=trust"
+
+volumes:
+  postgres_data:
+  # creation of named volume used above
+  # in /var/lib/docker/volumes/postgres_data
